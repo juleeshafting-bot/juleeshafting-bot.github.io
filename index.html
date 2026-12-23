@@ -1417,6 +1417,7 @@
   }
   /* 숨 — 탭·클릭 지점에서 기포가 올라온다 */
   var bubbles = [];
+  var bubbleT = 0;
   function spawnBubbles(x, y) {
     if (!animating()) return;
     var n = 11 + Math.round(Math.random() * 7);
@@ -1456,14 +1457,17 @@
       sctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       sctx.fill();
     }
+    /* 기포는 화면 주사율과 무관하게 같은 속도로 오른다 (60Hz 기준) */
+    var now = performance.now(), k = Math.min(4, (now - bubbleT) / 16.7);
+    bubbleT = now;
     sctx.strokeStyle = snowFade > 0.02 ? colors.snow : colors.wave; /* 밝은 수면에서는 짙은 기포 */
     sctx.lineWidth = 1.3;
     for (var b = bubbles.length - 1; b >= 0; b--) {
       var q = bubbles[b];
-      q.w += q.ws;
-      q.y -= q.vy;
-      q.x += Math.sin(q.w) * 0.6;
-      q.life -= 0.008;
+      q.w += q.ws * k;
+      q.y -= q.vy * k;
+      q.x += Math.sin(q.w) * 0.6 * k;
+      q.life -= 0.008 * k;
       if (q.y < -6 || q.life <= 0) { bubbles.splice(b, 1); continue; }
       sctx.globalAlpha = q.a * Math.max(0, Math.min(1, q.life * 1.4));
       sctx.beginPath();
