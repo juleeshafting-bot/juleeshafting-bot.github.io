@@ -684,6 +684,19 @@
     animation: breathe 3.4s ease-in-out infinite;
     vertical-align: 6%;
   }
+  /* 표창 — 더 크고 밝은 빛 */
+  .lights li.honor {
+    margin-left: -1.5rem;
+    padding: 0.85rem 0 0.85rem 1.5rem;
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    line-height: 1.45;
+    color: var(--amber);
+    background: linear-gradient(90deg, transparent, rgba(228, 168, 76, 0.17) 5rem, transparent 90%);
+  }
+  .lights li.honor .glow { width: 0.8rem; height: 0.8rem; }
+  .lights li.honor .yr { font-size: 0.85rem; opacity: 1; }
+  @media (max-width: 560px) { .lights li.honor { font-size: 1.12rem; } }
   @keyframes breathe {
     0%, 100% { opacity: 0.45; box-shadow: 0 0 4px var(--amber); }
     50% { opacity: 1; box-shadow: 0 0 14px var(--amber); }
@@ -1151,14 +1164,14 @@
     <p class="eyebrow muted"><span class="depth">Depth −3,300 m</span><span>Bioluminescence</span></p>
     <h2>Lights met on the way down</h2>
     <ul class="lights">
-      <li><span class="glow" aria-hidden="true"></span><span class="yr">2012</span><span>Commendation for Distinguished Employees, Korean Register</span></li>
+      <li class="honor"><span class="glow" aria-hidden="true"></span><span class="yr">2012</span><span>Commendation for Distinguished Employees, Korean Register</span></li>
       <li><span class="glow" aria-hidden="true"></span><span class="yr">2012–2016</span><span>Korean Register Academic Training Program — full doctoral scholarship</span></li>
-      <li><span class="glow" aria-hidden="true"></span><span class="yr">2016</span><span>Commendation, Minister of Oceans and Fisheries</span></li>
+      <li class="honor"><span class="glow" aria-hidden="true"></span><span class="yr">2016</span><span>Commendation, Minister of Oceans and Fisheries</span></li>
       <li><span class="glow" aria-hidden="true"></span><span class="yr">2017</span><span>Young Researcher Award, Korean Society of Marine Engineering</span></li>
       <li><span class="glow" aria-hidden="true"></span><span class="yr">2018</span><span>Excellence in Teaching, Mokpo National Maritime University</span></li>
       <li><span class="glow" aria-hidden="true"></span><span class="yr">2022</span><span>Best Project Group, BB21Plus, Busan Metropolitan City</span></li>
       <li><span class="glow" aria-hidden="true"></span><span class="yr">2022</span><span>Best Paper Award, Korean Society for Power System Engineering</span></li>
-      <li><span class="glow" aria-hidden="true"></span><span class="yr">2023</span><span>Commendation, Mayor of Busan Metropolitan City</span></li>
+      <li class="honor"><span class="glow" aria-hidden="true"></span><span class="yr">2023</span><span>Commendation, Mayor of Busan Metropolitan City</span></li>
       <li><span class="glow" aria-hidden="true"></span><span class="yr">2025</span><span>Science and Technology Paper Award, Korean Federation of Science and Technology Societies</span></li>
     </ul>
   </div>
