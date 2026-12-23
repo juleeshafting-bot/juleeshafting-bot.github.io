@@ -1,0 +1,1538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Jae-Ung Lee, Professor of Marine System Engineering at Korea Maritime &amp; Ocean University. Ship propulsion shaft vibration, CBM and the ISPT Lab.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prof. Jae-Ung Lee | Korea Maritime &amp; Ocean University</title>
+<link rel="alternate" hreflang="ko" href="https://juleeshafting-bot.github.io/">
+<link rel="alternate" hreflang="en" href="https://juleeshafting-bot.github.io/en/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://juleeshafting-bot.github.io/en/">
+<meta property="og:title" content="Prof. Jae-Ung Lee | Korea Maritime &amp; Ocean University">
+<meta property="og:description" content="Ship propulsion shaft vibration, condition-based maintenance (CBM) and the ISPT Lab.">
+<noscript>
+  <style>
+    /* JS 없이도 전체 내용이 보이도록 — 본문 스타일보다 앞서 선언되므로 !important 필수 */
+    .reveal { opacity: 1 !important; transform: none !important; }
+    .voyage-sticky { position: static !important; height: auto !important; overflow: visible !important; padding: 6rem 0 !important; }
+    .voyage-track { transform: none !important; flex-direction: column !important; align-items: center !important; }
+    .voyage-hint { display: none !important; }
+    #lamp, #gauge, #motion-toggle { display: none !important; }
+    .dive-hint::after, .lure .dot, .lights .glow, .fade-in { animation: none !important; }
+  </style>
+</noscript>
+<style>
+  /* ─────────────────────────────────────────────
+     TOKENS · 낮바다(light) / 밤바다(dark)
+     surface → seafloor 의 물빛 계조
+     ───────────────────────────────────────────── */
+  :root {
+    --sea-0:  #E7F0F1;   /* 수면 */
+    --sea-1:  #C9DEE0;
+    --sea-1b: #9DC3C8;   /* 유광층 바닥 — 아직 어두운 잉크가 읽히는 마지막 물빛 */
+    --sea-2:  #2A5C6A;   /* 수온약층 아래 — 여기부터 밝은 잉크 */
+    --sea-3:  #1C4756;
+    --sea-4:  #113645;
+    --sea-5:  #0A2733;
+    --sea-6:  #051A24;
+    --sea-7:  #030F16;   /* 해저 */
+
+    --ink-surface: #10303B;
+    --muted-surface: #2F4C55;
+
+    --ink-deep: #D9E8E7;
+    --muted-deep: #BDD3D5;
+
+    --amber: #E4A84C;          /* 단 하나의 따뜻한 빛 */
+    --amber-soft: #E4A84C55;
+
+    --wave: #10303B;
+    --wave-accent: #C98F2E;
+
+    --serif: Georgia, "Nanum Myeongjo", "Noto Serif KR", Batang, "Apple SD Gothic Neo", serif;
+    --sans: Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+    --mono: "Cascadia Code", Consolas, "SF Mono", Menlo, Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --sea-0:  #0D2531;
+      --sea-1:  #0B2029;
+      --sea-1b: #0A1D26;
+      --sea-2:  #081923;
+      --sea-3:  #07151E;
+      --sea-4:  #05111A;
+      --sea-5:  #040D14;
+      --sea-6:  #03090F;
+      --sea-7:  #02060A;
+      --ink-surface: #D9E8E7;
+      --muted-surface: #93AFB2;
+      --wave: #9FC4C4;
+      --wave-accent: #E4A84C;
+    }
+  }
+  :root[data-theme="dark"] {
+    --sea-0: #0D2531; --sea-1: #0B2029; --sea-1b: #0A1D26; --sea-2: #081923;
+    --sea-3: #07151E; --sea-4: #05111A; --sea-5: #040D14; --sea-6: #03090F; --sea-7: #02060A;
+    --ink-surface: #D9E8E7; --muted-surface: #93AFB2;
+    --wave: #9FC4C4; --wave-accent: #E4A84C;
+  }
+  :root[data-theme="light"] {
+    --sea-0: #E7F0F1; --sea-1: #C9DEE0; --sea-1b: #9DC3C8; --sea-2: #2A5C6A;
+    --sea-3: #1C4756; --sea-4: #113645; --sea-5: #0A2733; --sea-6: #051A24; --sea-7: #030F16;
+    --ink-surface: #10303B; --muted-surface: #2F4C55;
+    --wave: #10303B; --wave-accent: #C98F2E;
+  }
+
+  /* ─────────────────────────────────────────────
+     BASE
+     ───────────────────────────────────────────── */
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--sea-7);
+    color: var(--ink-deep);
+    line-height: 1.8;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--amber); color: #0A1B22; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 2px; }
+  /* 밝은 수면 구간에서는 호박색 외곽선 대비가 부족하다 */
+  .z0 :focus-visible, .z1 :focus-visible { outline-color: var(--ink-surface); }
+  .dive-hint:focus-visible { opacity: 1; }
+
+  /* 각 수층이 잠수 그라데이션의 제 구간을 칠한다 —
+     섹션 경계와 물빛이 어긋나지 않도록 */
+  .zone { position: relative; z-index: 1; }
+  .zone-inner {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: clamp(6rem, 14vh, 9rem) 1.5rem;
+  }
+
+  .z0 { background: linear-gradient(var(--sea-0), var(--sea-1)); color: var(--ink-surface); }
+  .z1 { background: linear-gradient(var(--sea-1), var(--sea-1b)); color: var(--ink-surface); }
+  .zt { background: linear-gradient(var(--sea-1b), var(--sea-2)); }
+  .z2 { background: linear-gradient(var(--sea-2), var(--sea-3)); color: var(--ink-deep); }
+  .z3 { background: linear-gradient(var(--sea-3), var(--sea-4)); color: var(--ink-deep); }
+  .z4 { background: linear-gradient(var(--sea-4), var(--sea-5)); color: var(--ink-deep); }
+  .z5 { background: linear-gradient(var(--sea-5), var(--sea-6)); color: var(--ink-deep); }
+  .z6 { background: linear-gradient(var(--sea-6), var(--sea-7)); color: var(--ink-deep); }
+
+  .z0 .muted, .z1 .muted { color: var(--muted-surface); }
+  .z2 .muted, .z3 .muted, .z4 .muted, .z5 .muted, .z6 .muted { color: var(--muted-deep); }
+
+  /* ─────────────────────────────────────────────
+     TYPE
+     ───────────────────────────────────────────── */
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 0.9em;
+    margin: 0 0 2.2rem;
+  }
+  .eyebrow::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.25;
+  }
+  .eyebrow .depth { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  h1, h2 {
+    font-family: var(--serif);
+    font-weight: 500;
+    text-wrap: balance;
+    margin: 0 0 1.6rem;
+  }
+  h2 { font-size: clamp(1.55rem, 3.4vw, 2.15rem); line-height: 1.4; }
+  p { margin: 0 0 1.4rem; max-width: 40rem; }
+  p:last-child { margin-bottom: 0; }
+
+  /* ─────────────────────────────────────────────
+     HERO · 수면
+     ───────────────────────────────────────────── */
+  .hero {
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  #waves {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.5;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(transparent 4%, black 30%, black 82%, transparent 100%);
+            mask-image: linear-gradient(transparent 4%, black 30%, black 82%, transparent 100%);
+  }
+  .hero .zone-inner {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3rem;
+  }
+  .hero-coords {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.22em;
+    margin-bottom: 3rem;
+  }
+  .hero h1 {
+    font-size: clamp(3.2rem, 10vw, 6rem);
+    line-height: 1.08;
+    letter-spacing: 0.06em;
+    margin-bottom: 1.1rem;
+  }
+  .hero .romanized {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 0.7rem;
+  }
+  .hero .role {
+    font-size: 0.95rem;
+    margin-bottom: 2.4rem;
+  }
+  .hero .thesis {
+    font-family: var(--serif);
+    font-size: clamp(1.05rem, 2.2vw, 1.28rem);
+    line-height: 1.95;
+    max-width: 30em;
+  }
+  /* 현창(舷窓) — 배의 둥근 창으로 내다보이는 초상 */
+  .porthole {
+    flex: 0 0 auto;
+    width: clamp(8.5rem, 16vw, 11rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid currentColor;
+    outline: 1px solid currentColor;
+    outline-offset: 6px;
+    opacity: 0.92;
+    background: var(--sea-3);
+  }
+  .porthole img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: grayscale(1) contrast(1.02);
+    mix-blend-mode: luminosity;
+  }
+  @media (max-width: 700px) {
+    .hero .zone-inner { flex-direction: column-reverse; align-items: flex-start; }
+    .porthole { width: 7rem; outline-offset: 4px; }
+  }
+  .dive-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 2.2rem;
+    transform: translateX(-50%);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    opacity: 0.8;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .dive-hint::after {
+    content: "";
+    display: block;
+    width: 1px;
+    height: 2.4rem;
+    margin: 0.8rem auto 0;
+    background: currentColor;
+    animation: sound 2.6s ease-in-out infinite;
+    transform-origin: top;
+  }
+  @keyframes sound {
+    0%, 100% { transform: scaleY(0.35); opacity: 0.4; }
+    50% { transform: scaleY(1); opacity: 1; }
+  }
+  @media (max-height: 620px) { .dive-hint { display: none; } }
+
+  /* ─────────────────────────────────────────────
+     수온약층 — 빛이 끝나는 경계 (내용 없는 이행 구간)
+     ───────────────────────────────────────────── */
+  .zt {
+    height: 44svh;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 3.5rem;
+  }
+  .thermo-label {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    color: var(--ink-deep);
+    margin: 0;
+  }
+
+  /* ─────────────────────────────────────────────
+     좌현 수심계
+     ───────────────────────────────────────────── */
+  #gauge {
+    position: fixed;
+    left: 1.6rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    line-height: 2;
+    color: #D9E8E7;
+    background: rgba(3, 15, 22, 0.72);   /* 계기판 — 어느 물빛 위에서도 읽히도록 */
+    padding: 0.75rem 0.95rem;
+    border-radius: 6px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  #gauge.on { opacity: 0.85; }
+  #gauge .num { font-size: 0.95rem; font-variant-numeric: tabular-nums; display: block; }
+  #gauge .tick {
+    display: block;
+    width: 1px;
+    height: 3.2rem;
+    background: currentColor;
+    opacity: 0.5;
+    margin: 0.6rem 0 0 1px;
+  }
+  /* 모바일: 좌하단 콤팩트 계기 칩으로 — 메뉴와 제목을 가리지 않도록 */
+  #gauge-zone { display: block; max-width: 9rem; line-height: 1.5; }
+  @media (max-width: 1180px) {
+    #gauge {
+      left: 0.9rem;
+      top: auto;
+      bottom: 1.4rem;
+      transform: none;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.75rem;
+      line-height: 1.55;
+      border-radius: 5px;
+    }
+    #gauge .num { font-size: 0.82rem; }
+    #gauge .tick, #gauge .lbl, #gauge-zone { display: none; }
+  }
+
+  /* ─────────────────────────────────────────────
+     LOG · 항적 / 연구 / 규범
+     ───────────────────────────────────────────── */
+  .log { list-style: none; margin: 3rem 0 0; padding: 0; }
+  .log li {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 1.4rem;
+    padding: 1.6rem 0;
+    border-top: 1px solid;
+    border-image: linear-gradient(90deg, currentColor 0%, transparent 90%) 1;
+  }
+  .log li:last-child {
+    border-bottom: 1px solid;
+    border-image: linear-gradient(90deg, currentColor 0%, transparent 90%) 1;
+  }
+  .log .k {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding-top: 0.45rem;
+    opacity: 0.9;
+    font-variant-numeric: tabular-nums;
+  }
+  .log .v strong {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 1.08rem;
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+  .log .v p { font-size: 0.95rem; margin: 0; }
+  @media (max-width: 560px) {
+    .log li { grid-template-columns: 1fr; gap: 0.4rem; }
+    .log .k { padding-top: 0; }
+  }
+  .shelf-note {
+    margin-top: 2.2rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+  }
+
+  /* ─────────────────────────────────────────────
+     항해 · ISPT 연구실 — 세로 스크롤이 옆으로 흐르는 구간
+     ───────────────────────────────────────────── */
+  .voyage { background: linear-gradient(var(--sea-3), var(--sea-3)); color: var(--ink-deep); }
+  .voyage .muted { color: var(--muted-deep); }
+  .voyage-sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 3rem;
+    gap: clamp(1.4rem, 3.5vh, 2.6rem);
+  }
+  .voyage-head {
+    max-width: 46rem;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+  .voyage-head h2 { margin-bottom: 0.6rem; }
+  .voyage-hint { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.18em; margin: 0; }
+  .voyage-track {
+    display: flex;
+    align-items: stretch;
+    gap: clamp(1.2rem, 3vw, 2.4rem);
+    padding: 0 clamp(1.5rem, 8vw, 8rem);
+    will-change: transform;
+  }
+  .port {
+    flex: 0 0 auto;
+    width: min(80vw, 29rem);
+    border: 1px solid rgba(217, 232, 231, 0.22);
+    background: rgba(217, 232, 231, 0.035);
+    padding: 1.7rem 1.8rem 1.9rem;
+  }
+  .port .pk {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 1rem;
+    opacity: 0.9;
+  }
+  .port h3 {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 1.14rem;
+    line-height: 1.5;
+    margin: 0 0 0.7rem;
+    text-wrap: balance;
+  }
+  .port p { font-size: 0.9rem; line-height: 1.75; margin: 0 0 0.9rem; }
+  .port p:last-child { margin-bottom: 0; }
+  .port ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; font-size: 0.88rem; }
+  .port li { padding-left: 1rem; position: relative; }
+  .port li::before { content: "–"; position: absolute; left: 0; opacity: 0.55; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.9rem; }
+  .chip {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    border: 1px solid rgba(217, 232, 231, 0.28);
+    border-radius: 999px;
+    padding: 0.22rem 0.62rem;
+    opacity: 0.85;
+    white-space: nowrap;
+  }
+  .port .status { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.1em; opacity: 0.8; }
+  html.reduced .voyage { height: auto !important; }
+  html.reduced .voyage-sticky { position: static; height: auto; overflow: visible; padding: clamp(6rem, 14vh, 9rem) 0; }
+  html.reduced .voyage-track { transform: none !important; flex-direction: column; align-items: center; }
+  html.reduced .port { width: min(88vw, 32rem); }
+  html.reduced .voyage-hint { display: none; }
+
+  /* 소속 기관 칩 — .port ul/li 규칙보다 우선 */
+  .port .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.9rem; }
+  .port .chip { padding: 0.18rem 0.62rem; }
+  .port .chip::before { content: none; }
+  .port .group { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.1em; color: var(--amber); margin: 1rem 0 0.4rem; }
+  .port .group:first-of-type { margin-top: 0; }
+  /* 첫 카드가 좌현 수심계에 가리지 않도록 */
+  @media (min-width: 1181px) { .voyage-track { padding-left: 14rem; } }
+  .voyage-track::after { content: ""; flex: 0 0 1px; }
+  .port.wide { width: min(80vw, 38rem); }
+
+  /* 좁거나 낮은 화면 — 고정 대신 손으로 옆으로 민다 (카드가 잘리지 않는다) */
+  .voyage-hint .by-swipe { display: none; }
+  html.swipe .voyage-hint .by-swipe { display: inline; }
+  html.swipe .voyage-hint .by-scroll { display: none; }
+  html.swipe .voyage-sticky { position: static; height: auto; overflow: visible; padding: 5rem 0; }
+  html.swipe .voyage-track { overflow-x: auto; scrollbar-width: thin; scrollbar-color: rgba(217, 232, 231, 0.35) transparent; scroll-snap-type: x proximity; padding-top: 6px; padding-bottom: 1rem; }
+  html.swipe .port { scroll-snap-align: center; }
+
+  /* 상단 메뉴 */
+  .topnav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 12;
+    background: rgba(3, 15, 22, 0.95);
+    color: #D9E8E7;
+  }
+  .topnav ul {
+    list-style: none;
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0 0.5rem;
+    overflow-x: auto;
+  }
+  .topnav a {
+    display: block;
+    padding: 0.7rem 0.8rem;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .topnav a:hover { color: var(--amber); }
+  .topnav a:focus-visible { outline-offset: -3px; }
+  .topnav { display: flex; align-items: center; justify-content: center; }
+  .topnav ul { scrollbar-width: none; }
+  .topnav .lang {
+    position: absolute;
+    right: 1.2rem;
+    display: flex;
+    flex: 0 0 auto;
+    border: 1px solid rgba(217, 232, 231, 0.4);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .topnav .lang a { padding: 0.2rem 0.75rem; font-size: 0.78rem; letter-spacing: 0.04em; }
+  .topnav .lang a[aria-current] { background: var(--amber); color: #0A1B22; font-weight: 600; }
+  @media (max-width: 560px) {
+    .topnav ul { flex: 1 1 auto; min-width: 0; justify-content: space-between; gap: 0; padding: 0 0.2rem; }
+    .topnav a { padding: 0.7rem 0.28rem; font-size: 0.8rem; }
+    .topnav .lang { position: static; margin-right: 0.4rem; }
+    .topnav .lang a { padding: 0.2rem 0.4rem; font-size: 0.72rem; letter-spacing: 0; }
+  }
+
+  /* 이력 세부 · 보직 */
+  .log .v .detail { margin-top: 0.5rem; font-size: 0.88rem; opacity: 0.85; }
+  .sub { font-family: var(--serif); font-weight: 600; font-size: 1.25rem; margin: 4rem 0 0; }
+  .sub + .log { margin-top: 1.4rem; }
+  .sub + .log li { padding: 0.9rem 0; }
+  .sub + .log .k { letter-spacing: 0.06em; }
+  .sub + .log strong { margin-bottom: 0; }
+
+  /* 연구실 로고 — 흰 바탕을 수면 색에 섞는다 */
+  .lab-logo {
+    display: inline-block;
+    background: #DCE9EA;
+    border-radius: 8px;
+    padding: 0.55rem 0.9rem;
+    margin-bottom: 1.1rem;
+    line-height: 0;
+    isolation: isolate;
+  }
+  .lab-logo img { mix-blend-mode: multiply; max-width: 100%; height: auto; }
+
+  /* 잠수정 탐조등 — 커서를 따라오는 빛 (깊을수록 뚜렷해진다) */
+  #lamp {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 46rem;
+    height: 46rem;
+    margin: -23rem 0 0 -23rem;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(220, 238, 236, 0.09), rgba(220, 238, 236, 0.045) 45%, transparent 72%);
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  html.reduced #lamp { display: none; }
+  @media (max-width: 700px) {
+    #lamp { width: 30rem; height: 30rem; margin: -15rem 0 0 -15rem; }
+  }
+
+  /* 현창 시선 — 커서를 따라 살짝 기운다 */
+  .porthole { transition: transform 0.35s ease-out; will-change: transform; }
+
+  /* 부상 — 해저에서 수면으로 */
+  .ascend { margin-top: 3.4rem; font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.16em; }
+  .ascend a {
+    color: var(--amber);
+    text-decoration: none;
+    border-bottom: 1px solid var(--amber-soft);
+    padding-bottom: 0.15rem;
+    transition: border-color 0.3s ease;
+  }
+  .ascend a:hover, .ascend a:focus-visible { border-color: var(--amber); }
+
+  /* ─────────────────────────────────────────────
+     측심 기록 · 논문
+     ───────────────────────────────────────────── */
+  .soundings { list-style: none; margin: 3rem 0 0; padding: 0; }
+  .soundings li {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    gap: 1.4rem;
+    padding: 1.35rem 0;
+    border-top: 1px solid;
+    border-image: linear-gradient(90deg, currentColor 0%, transparent 90%) 1;
+  }
+  .soundings li:last-child {
+    border-bottom: 1px solid;
+    border-image: linear-gradient(90deg, currentColor 0%, transparent 90%) 1;
+  }
+  .soundings .yr {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    padding-top: 0.3rem;
+    opacity: 0.75;
+    font-variant-numeric: tabular-nums;
+  }
+  .soundings .title {
+    font-family: var(--serif);
+    font-size: 1rem;
+    line-height: 1.55;
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+  .soundings .meta {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    display: block;
+  }
+  .soundings .meta em { font-style: normal; color: var(--amber); }
+  @media (max-width: 560px) {
+    .soundings li { grid-template-columns: 1fr; gap: 0.3rem; }
+    .soundings .yr { padding-top: 0; }
+  }
+  .more-soundings {
+    margin-top: 2.4rem;
+    font-size: 0.9rem;
+  }
+  .more-soundings a {
+    color: var(--amber);
+    text-decoration: none;
+    border-bottom: 1px solid var(--amber-soft);
+    transition: border-color 0.3s ease;
+  }
+  .more-soundings a:hover, .more-soundings a:focus-visible { border-color: var(--amber); }
+
+  /* ─────────────────────────────────────────────
+     발광 · 수상
+     ───────────────────────────────────────────── */
+  .lights { list-style: none; margin: 3rem 0 0; padding: 0; display: grid; gap: 1.15rem; }
+  .lights li {
+    display: grid;
+    grid-template-columns: 1rem 5.4rem 1fr;
+    align-items: baseline;
+    gap: 0.9rem;
+    font-size: 0.95rem;
+  }
+  .lights .glow {
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 9px var(--amber);
+    justify-self: center;
+    align-self: center;
+    animation: breathe 4s ease-in-out infinite;
+  }
+  .lights li:nth-child(2) .glow { animation-delay: 0.7s; }
+  .lights li:nth-child(3) .glow { animation-delay: 1.4s; }
+  .lights li:nth-child(4) .glow { animation-delay: 2.1s; }
+  .lights li:nth-child(5) .glow { animation-delay: 2.8s; }
+  .lights li:nth-child(6) .glow { animation-delay: 3.5s; }
+  .lights .yr {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    opacity: 0.75;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ─────────────────────────────────────────────
+     해저 · 연락
+     ───────────────────────────────────────────── */
+  .abyss .zone-inner { padding-bottom: 9rem; }
+  .lure {
+    display: inline-block;
+    margin-top: 2.6rem;
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    color: var(--amber);
+    text-decoration: none;
+    padding: 1rem 1.6rem;
+    border: 1px solid var(--amber-soft);
+    border-radius: 999px;
+    transition: box-shadow 0.6s ease, border-color 0.4s ease, background 0.4s ease;
+  }
+  .lure:hover, .lure:focus-visible {
+    border-color: var(--amber);
+    background: rgba(228, 168, 76, 0.07);
+    box-shadow: 0 0 44px rgba(228, 168, 76, 0.28);
+  }
+  .lure .dot {
+    display: inline-block;
+    width: 0.5em;
+    height: 0.5em;
+    margin-right: 0.7em;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 10px var(--amber);
+    animation: breathe 3.4s ease-in-out infinite;
+    vertical-align: 6%;
+  }
+  @keyframes breathe {
+    0%, 100% { opacity: 0.45; box-shadow: 0 0 4px var(--amber); }
+    50% { opacity: 1; box-shadow: 0 0 14px var(--amber); }
+  }
+  .berth {
+    margin: 3.2rem 0 0;
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: 0.45rem 1.2rem;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+  }
+  .berth dt { opacity: 0.75; text-transform: uppercase; }
+  .berth dd { margin: 0; font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
+  @media (max-width: 400px) { .berth { grid-template-columns: 1fr; } .berth dt { margin-top: 0.7rem; } }
+  .berth a { color: var(--amber); text-decoration: none; border-bottom: 1px solid var(--amber-soft); }
+  .berth a:hover, .berth a:focus-visible { border-bottom-color: var(--amber); }
+  .seafloor-note {
+    margin-top: 4.5rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    opacity: 0.75;
+  }
+
+  footer {
+    position: relative;
+    z-index: 1;
+    background: var(--sea-7);
+    color: var(--muted-deep);
+    text-align: center;
+    padding: 2.6rem 1.5rem 3.4rem;
+    font-size: 0.8rem;
+  }
+  footer .credo { font-family: var(--serif); font-style: italic; opacity: 0.8; }
+  footer p { max-width: none; }
+
+  /* ─────────────────────────────────────────────
+     바다눈 + 리빌
+     ───────────────────────────────────────────── */
+  #snow {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .reveal { opacity: 0; transform: translateY(1.6rem); transition: opacity 0.9s ease, transform 0.9s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* 수면 위로 떠오르는 첫 등장 — backwards fill: 끝난 뒤엔 흔적을 남기지 않는다.
+     to에서 opacity를 생략해 각 요소의 본래 투명도로 자연히 수렴시킨다 */
+  @keyframes surface-rise {
+    from { opacity: 0; transform: translateY(1.2rem); }
+    to { transform: none; }
+  }
+  .fade-in { animation: surface-rise 0.9s ease 0s backwards; }
+  /* dive-hint는 중앙정렬 transform을 유지한 채 떠올라야 한다 */
+  @keyframes hint-rise {
+    from { opacity: 0; transform: translate(-50%, 1.2rem); }
+    to { transform: translateX(-50%); }
+  }
+  .dive-hint.fade-in { animation-name: hint-rise; }
+  .fade-in.d1 { animation-delay: 0.15s; }
+  .fade-in.d2 { animation-delay: 0.3s; }
+  .fade-in.d3 { animation-delay: 0.45s; }
+  .fade-in.d4 { animation-delay: 0.6s; }
+  .fade-in.d5 { animation-delay: 0.8s; }
+
+  /* 미세 반응 — 손이 닿는 것마다 살짝 대답한다 */
+  .port { transition: transform 0.35s ease, border-color 0.35s ease; }
+  .port:hover { transform: translateY(-4px); border-color: rgba(228, 168, 76, 0.45); }
+  .chip { transition: border-color 0.3s ease; }
+  .chip:hover { border-color: var(--amber); }
+  .soundings .yr { transition: color 0.3s ease, opacity 0.3s ease; }
+  .soundings li:hover .yr { color: var(--amber); opacity: 1; }
+  .lights .glow { transition: box-shadow 0.4s ease; }
+  .lights li:hover .glow { box-shadow: 0 0 18px var(--amber); }
+
+  /* 모션 토글 — 장식 모션의 일시정지 수단 (WCAG 2.2.2) */
+  #motion-toggle {
+    position: fixed;
+    right: 1.4rem;
+    bottom: 1.4rem;
+    z-index: 11;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    padding: 0.55rem 1rem;
+    border-radius: 999px;
+    border: 1px solid rgba(217, 232, 231, 0.35);
+    background: rgba(3, 15, 22, 0.66);
+    color: #D9E8E7;
+    cursor: pointer;
+    opacity: 0.75;
+    transition: opacity 0.3s ease;
+  }
+  #motion-toggle:hover, #motion-toggle:focus-visible { opacity: 1; }
+  body.paused .dive-hint::after,
+  body.paused .lure .dot,
+  body.paused .lights .glow { animation: none; }
+  body.paused #snow { display: none; }
+
+  /* OS '동작 줄이기' — 단, ?motion=full 명시 선택(html.motion-full)은 존중한다 */
+  @media (prefers-reduced-motion: reduce) {
+    html:not(.motion-full) { scroll-behavior: auto; }
+    html:not(.motion-full) .reveal { opacity: 1; transform: none; transition: none; }
+    html:not(.motion-full) .dive-hint::after,
+    html:not(.motion-full) .lure .dot,
+    html:not(.motion-full) .lights .glow,
+    html:not(.motion-full) .fade-in { animation: none; }
+    html:not(.motion-full) .port, html:not(.motion-full) .port:hover { transform: none; transition: none; }
+    html:not(.motion-full) #snow { display: none; }
+    html:not(.motion-full) #motion-toggle { display: none; }
+  }
+
+  /* English page */
+  body { word-break: normal; }
+  .hero h1 { font-size: clamp(2.7rem, 7vw, 4.4rem); letter-spacing: 0.01em; }
+  .hero .romanized { text-transform: none; letter-spacing: 0.14em; }
+  .port.wide { width: min(80vw, 53rem); }
+  .log .k { letter-spacing: 0.06em; }
+  #track .log .k { text-transform: none; }
+</style>
+</head>
+<body>
+<nav class="topnav" aria-label="Main menu">
+  <ul>
+    <li><a href="#track">Career</a></li>
+    <li><a href="#research">Research</a></li>
+    <li><a href="#voyage">Lab</a></li>
+    <li><a href="#papers">Papers</a></li>
+    <li><a href="#service">Service</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="lang" role="group" aria-label="Language">
+    <a href="../" lang="ko" hreflang="ko" aria-label="한국어" data-switch>KOR</a>
+    <a href="./" lang="en" hreflang="en" aria-current="page" aria-label="English">ENG</a>
+  </div>
+</nav>
+<aside id="gauge" aria-hidden="true">
+  <span class="lbl">DEPTH</span>
+  <span class="num" id="gauge-num">0 m</span>
+  <span id="gauge-zone">SURFACE</span>
+  <span class="tick"></span>
+</aside>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<div id="lamp" aria-hidden="true"></div>
+
+<button id="motion-toggle" type="button" aria-pressed="false" hidden>PAUSE MOTION</button>
+
+<header class="zone z0 hero" id="top">
+  <canvas id="waves" aria-hidden="true"></canvas>
+  <div class="zone-inner">
+    <div>
+      <p class="hero-coords muted fade-in">35°04′ N · 129°05′ E — Busan, Korea</p>
+      <h1 class="fade-in d1">Jae-Ung Lee</h1>
+      <p class="romanized muted fade-in d2">Ph.D. · 李在雄 · <span lang="ko">이재웅</span></p>
+      <p class="role muted fade-in d2">Professor, Division of Marine System Engineering<br>Korea Maritime &amp; Ocean University</p>
+      <p class="thesis fade-in d3">For more than twenty years, he has listened to the heartbeat of ships.<br>
+      Now he turns that sound into rules for the sea.</p>
+    </div>
+    <div class="porthole fade-in d1"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAA0JCgsKCA0LCwsPDg0QFCEVFBISFCgdHhghMCoyMS8qLi00O0tANDhHOS0uQllCR05QVFVUMz9dY1xSYktTVFH/2wBDAQ4PDxQRFCcVFSdRNi42UVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVH/wAARCAF5AdgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD06iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKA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" alt="Portrait of Jae-Ung Lee" width="466" height="376"></div>
+  </div>
+  <a class="dive-hint fade-in d5" href="#track">DIVE</a>
+</header>
+
+<main>
+
+<section class="zone z1" id="track">
+  <div class="zone-inner reveal">
+    <p class="eyebrow muted"><span class="depth">Depth −40 m</span><span>Epipelagic</span></p>
+    <h2>Wake — every ship leaves a trace of where it has been</h2>
+    <p>I first studied ship operation at a university that fills an entire island off Yeongdo, Busan.
+    After graduation I learned ships again, this time in the engine room rather than from books.
+    As a surveyor I opened up the hearts of many other ships.
+    Then I returned to the port I had sailed from, this time to teach.</p>
+    <ul class="log">
+      <li>
+        <span class="k">1999–2016</span>
+        <div class="v">
+          <strong>Korea Maritime &amp; Ocean University — B.Eng., M.Eng., Ph.D.</strong>
+          <p>Studies that began with ship operation systems and deepened into power machinery and materials,
+          pursued alongside years of work at sea and in industry.</p>
+          <p class="detail">B.Eng. 1999–2003, Ship Operation Systems Engineering<br>
+          M.Eng. 2009–2011, Marine System Engineering (Power Machinery)<br>
+          Ph.D. 2012–2016, Marine System Engineering (Power Machinery and Materials)</p>
+        </div>
+      </li>
+      <li>
+        <span class="k">2003–2006</span>
+        <div class="v">
+          <strong>STX Pan Ocean — Engineer</strong>
+          <p>Where the engines on the drawings actually run hot. The engine room was my first classroom.</p>
+        </div>
+      </li>
+      <li>
+        <span class="k">2007–2016</span>
+        <div class="v">
+          <strong>Korean Register — Senior Surveyor, Machinery Part Leader</strong>
+          <p>Nine years of opening and inspecting engines, learning the distance between a drawing
+          and the real thing, and the weight of a single line in the rules.</p>
+          <p class="detail">Surveys of new and existing ships, plan approval, technical calculation</p>
+        </div>
+      </li>
+      <li>
+        <span class="k">2016–2019</span>
+        <div class="v">
+          <strong>Mokpo National Maritime University, Division of Marine Mechatronics — Assistant Professor</strong>
+          <p>From the doctorate to the lecture hall, where I began turning the sounds I had heard into words that teach.</p>
+        </div>
+      </li>
+      <li>
+        <span class="k">2019–present</span>
+        <div class="v">
+          <strong>Korea Maritime &amp; Ocean University, Division of Marine System Engineering — Assistant / Associate / Full Professor</strong>
+          <p>A return to my alma mater, with a sabbatical at the University of Missouri, U.S.A. (2023.8–2025.1).
+          Promoted to full professor in October 2026.</p>
+        </div>
+      </li>
+    </ul>
+    <h3 class="sub">University Appointments</h3>
+    <ul class="log">
+      <li><span class="k">2026.9–present</span><div class="v"><strong>Head of Major, Marine Mobility Power and Advanced Materials</strong></div></li>
+      <li><span class="k">2026.8–present</span><div class="v"><strong>Director, Global Maritime Officer Center · Faculty Advisor, Cadet Residence Hall</strong></div></li>
+      <li><span class="k">2022.8–2023.7</span><div class="v"><strong>Director, Cadet Residence Hall</strong></div></li>
+      <li><span class="k">2022.1–2022.7</span><div class="v"><strong>Head, Department of Maritime IT Engineering</strong></div></li>
+      <li><span class="k">2021.5–2023.5</span><div class="v"><strong>Director, BB21Plus Project Group (Busan Metropolitan City)</strong></div></li>
+    </ul>
+  </div>
+</section>
+
+<div class="zone zt">
+  <p class="thermo-label">THERMOCLINE — where the light begins to fade</p>
+</div>
+
+<section class="zone z2" id="research">
+  <div class="zone-inner reveal">
+    <p class="eyebrow muted"><span class="depth">Depth −540 m</span><span>Mesopelagic</span></p>
+    <h2>Working by faint light</h2>
+    <p>Research belongs to the twilight zone: feeling out, with instruments, what cannot be seen from the surface.
+    A rotating shaft never lies. It only speaks very softly.
+    Hearing that small voice is the specialty of this layer.</p>
+    <ul class="log">
+      <li>
+        <span class="k">Shaft</span>
+        <div class="v">
+          <strong>Propulsion shaft alignment and vibration</strong>
+          <p>Between engine and propeller, tens of meters of rotating shaft bend and tremble
+          with the hull and the water. I read that misalignment with the precision of a strain gauge.</p>
+        </div>
+      </li>
+      <li>
+        <span class="k">Cause</span>
+        <div class="v">
+          <strong>Failure analysis of power transmission and propulsion systems</strong>
+          <p>A broken shaft already knows the answer. I read the fracture surface and sail backward
+          to the first moment of the failure, on merchant ships and naval vessels alike.</p>
+        </div>
+      </li>
+      <li>
+        <span class="k">Pulse</span>
+        <div class="v">
+          <strong>Condition monitoring and remaining-useful-life prediction</strong>
+          <p>Listening before the breakdown. Using vibration and data to estimate the time a machine has left
+          is the heart of condition-based maintenance (CBM).</p>
+        </div>
+      </li>
+      <li>
+        <span class="k">Learn</span>
+        <div class="v">
+          <strong>Intelligent engine condition monitoring</strong>
+          <p>With machine learning and deep learning, building a watchkeeper that hears
+          the frequencies human ears miss.</p>
+        </div>
+      </li>
+    </ul>
+    <p class="shelf-note muted">Book — Mechanical Vibration (Korean edition, 2017, co-translator, ISBN 978-89-411-8170-5)</p>
+  </div>
+</section>
+
+<section class="zone voyage" id="voyage">
+  <div class="voyage-sticky">
+    <div class="voyage-head">
+      <p class="eyebrow muted"><span class="depth">Depth −800 m</span><span>Underway · ISPT Lab</span></p>
+      <h2>Underway — from here, no one dives alone</h2>
+      <p class="voyage-hint muted"><span class="by-scroll">Keep scrolling to follow the route sideways →</span><span class="by-swipe">Slide the cards sideways to follow the route →</span></p>
+    </div>
+    <div class="voyage-track" id="voyage-track">
+      <article class="port">
+        <span class="pk">Port 01 · The Lab</span>
+        <span class="lab-logo"><img src="data:image/png;base64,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" alt="ISPT Lab. logo" width="148" height="46"></span>
+        <h3>Intelligent Ship Propulsion Technology Lab — ISPT</h3>
+        <p>Led jointly by Professors Jae-Ung Lee and Ji-Woong Lee.
+        Every Friday at 10 a.m. we meet in Room 213 of the New Building, College of Maritime Sciences,
+        to lay out our research and compare charts.</p>
+        <p>Finding research themes, sharpening ideas through presentation, and connecting expertise
+        from different fields: that is what this ship sails for.</p>
+      </article>
+      <article class="port">
+        <span class="pk">Port 02 · Twin Screws</span>
+        <h3>Shaft × Engine — propulsion seen from both sides</h3>
+        <ul>
+          <li><strong>Shaft (Jae-Ung Lee)</strong> — shaft dynamics, alignment, axial, torsional and lateral vibration, diagnosis</li>
+          <li><strong>Engine (Ji-Woong Lee)</strong> — engine performance, diagnosis, efficiency, emissions (EEXI, CII)</li>
+        </ul>
+        <p style="margin-top:0.9rem">The shaft carries the engine's power, and the engine shapes the shaft's behavior.
+        When the two mesh, the whole propulsion system comes into view.</p>
+      </article>
+      <article class="port">
+        <span class="pk">Port 03 · The Crew</span>
+        <h3>From engine room to classroom, each on their own watch</h3>
+        <p>Around twenty graduate students and working professionals share this ship.
+        Class societies, engine makers, shipyards, the navy: questions from every sea meet on Friday mornings.</p>
+        <ul class="chips" aria-label="Member affiliations">
+          <li class="chip">Korean Register</li><li class="chip">MAN-ES</li><li class="chip">WinGD</li>
+          <li class="chip">ABS</li><li class="chip">Hanwha Ocean</li><li class="chip">Hanwha Systems</li>
+          <li class="chip">Hyosung Heavy Industries</li><li class="chip">KOMERI</li><li class="chip">ROK Navy</li>
+          <li class="chip">KIMFT</li><li class="chip">Koval</li><li class="chip">G-marine</li>
+        </ul>
+      </article>
+      <article class="port">
+        <span class="pk">Port 04 · Sea Trials</span>
+        <h3>The sea is our laboratory</h3>
+        <p>From the training ships Hannara, Hanbada and Saenuri to a 50,000-ton MR tanker,
+        we fix strain gauges to turning shafts and draw out the signals by telemetry.</p>
+        <ul>
+          <li>Full-bridge strain gauges with telemetry — bending and torsion</li>
+          <li>Tachometers, LVDTs, laser sensors, accelerometers — rotation, displacement, vibration</li>
+          <li>Acceleration, hard turns, crash astern — measured during real maneuvers</li>
+        </ul>
+      </article>
+      <article class="port wide">
+        <span class="pk">Port 05 · R&amp;D Course</span>
+        <h3>The routes we are sailing</h3>
+        <p class="group">Ongoing</p>
+        <ul>
+          <li>Ministry of Oceans and Fisheries — Verification, certification and demonstration of AI fully autonomous ships</li>
+          <li>Ministry of Trade, Industry and Resources — Engine room operation with AI robots for ships on the Northern Sea Route</li>
+          <li>Ministry of Trade, Industry and Resources — AI-based life prediction (CBM+) and unmanned control and operation of engine systems</li>
+          <li>Ministry of Oceans and Fisheries — Integrated management of greenhouse gas (GHG) emissions from ships</li>
+        </ul>
+        <p class="group">Completed</p>
+        <ul>
+          <li>Ministry of Oceans and Fisheries — Autonomous ship technology · Greenship-K sea demonstration for wider adoption of eco-friendly ships</li>
+          <li>Ministry of Trade, Industry and Resources — Marine ammonia fuel supply system · Fuel injection system for methanol marine engines</li>
+          <li>National Research Foundation of Korea — Basic Research · First-in-Career Research</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="zone z3" id="papers">
+  <div class="zone-inner reveal">
+    <p class="eyebrow muted"><span class="depth">Depth −1,400 m</span><span>Bathypelagic</span></p>
+    <h2>Soundings — twenty-three lines dropped to the bottom</h2>
+    <p>Each paper is one sounding: lowering a line into a depth no one has measured
+    and coming back with a single number. Here are a few of twenty-three SCIE papers.</p>
+    <ol class="soundings">
+      <li>
+        <span class="yr">2018</span>
+        <div>
+          <span class="title">Application of strain gauge method for investigating influence of ship shaft movement by hydrodynamic propeller forces on shaft alignment</span>
+          <span class="meta muted">Measurement (Elsevier) · <em>First and corresponding author</em></span>
+        </div>
+      </li>
+      <li>
+        <span class="yr">2019</span>
+        <div>
+          <span class="title">Investigation on effective support point of single stern tube bearing for marine propulsion shaft alignment</span>
+          <span class="meta muted">Marine Structures (Elsevier) · <em>First and corresponding author</em></span>
+        </div>
+      </li>
+      <li>
+        <span class="yr">2020</span>
+        <div>
+          <span class="title">Determining the influence of ship hull deformations caused by draught change on shaft alignment application using FE analysis</span>
+          <span class="meta muted">Ocean Engineering (Elsevier) · <em>Corresponding author</em></span>
+        </div>
+      </li>
+      <li>
+        <span class="yr">2022</span>
+        <div>
+          <span class="title">Establishing the true dynamic bending moment of propeller shaft using a single bridge of strain gauge</span>
+          <span class="meta muted">Applied Sciences (MDPI) · <em>Corresponding author</em></span>
+        </div>
+      </li>
+      <li>
+        <span class="yr">2022</span>
+        <div>
+          <span class="title">Algorithm for monitoring emissions based on actual speed of ships participating in the Korean Vessel Speed Reduction Program</span>
+          <span class="meta muted">Energies (MDPI) · <em>First author</em></span>
+        </div>
+      </li>
+      <li>
+        <span class="yr">2024</span>
+        <div>
+          <span class="title">An experimental investigation of ship propulsion system fatigue damage during crash astern maneuver</span>
+          <span class="meta muted">Ocean Engineering (Elsevier) · <em>Corresponding author</em></span>
+        </div>
+      </li>
+      <li>
+        <span class="yr">2025</span>
+        <div>
+          <span class="title">Integration of theoretical and experimental torsional vibration analysis in a marine propulsion system with component degradation</span>
+          <span class="meta muted">Applied Sciences (MDPI) · <em>Corresponding author</em></span>
+        </div>
+      </li>
+    </ol>
+    <p class="more-soundings muted">Sixteen more soundings lie below —
+    <a href="https://scholar.google.co.kr/citations?user=BB3U0zYAAAAJ&amp;hl=en" target="_blank" rel="noopener">see the full record on Google Scholar</a></p>
+  </div>
+</section>
+
+<section class="zone z4" id="service">
+  <div class="zone-inner reveal">
+    <p class="eyebrow muted"><span class="depth">Depth −2,700 m</span><span>Lower Bathypelagic</span></p>
+    <h2>Where there is no light, we navigate by instruments</h2>
+    <p>Technology protects everyone only once it becomes a standard. The work done in this dark layer
+    safeguards the day of some watchkeeper on the surface.</p>
+    <ul class="log">
+      <li>
+        <span class="k">IMO</span>
+        <div class="v">
+          <strong>IMO Sub-Committee on Implementation of IMO Instruments (III)</strong>
+          <p>In the London meeting hall, with the delegation of the Republic of Korea, I help refine instructions
+          and statements. One sentence there can change a seafarer's day on a distant sea.</p>
+        </div>
+      </li>
+      <li>
+        <span class="k">Tribunal</span>
+        <div class="v">
+          <strong>Counsel, Central Korea Maritime Safety Tribunal (Reg. No. 777)</strong>
+          <p>Since 2020, finding causes in the records an accident leaves behind,
+          and arguing them in the language of the engine room.</p>
+        </div>
+      </li>
+      <li>
+        <span class="k">Advisory</span>
+        <div class="v">
+          <strong>Advisory Member, Naval Ship Technology, Republic of Korea Navy</strong>
+          <p>Since November 2026.</p>
+          <strong style="margin-top:0.9rem">Advisory Member, Fireboat Construction, Busan Port Fire Station</strong>
+          <p>Since December 2026.</p>
+        </div>
+      </li>
+      <li>
+        <span class="k">Society</span>
+        <div class="v">
+          <strong>Editorial Director, Korean Society for Power System Engineering · Public Relations Director, Korean Society of Marine Engineering</strong>
+          <p>Choosing the pages where the next soundings will appear (2022–), and helping them travel further (2025.1–2026.12).</p>
+          <p class="detail">Editorial Director, Korean Society of Marine Engineering, 2021–2024<br>
+          Editorial Board Member, International Association of e-Navigation and Ocean Economy, 2020–2023<br>
+          Research Director, Korean Society of Marine Engineering, 2019–2020</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="zone z5" id="awards">
+  <div class="zone-inner reveal">
+    <p class="eyebrow muted"><span class="depth">Depth −3,300 m</span><span>Bioluminescence</span></p>
+    <h2>Lights met on the way down</h2>
+    <ul class="lights">
+      <li><span class="glow" aria-hidden="true"></span><span class="yr">2012</span><span>Commendation for Distinguished Employees, Korean Register</span></li>
+      <li><span class="glow" aria-hidden="true"></span><span class="yr">2012–2016</span><span>Korean Register Academic Training Program — full doctoral scholarship</span></li>
+      <li><span class="glow" aria-hidden="true"></span><span class="yr">2016</span><span>Commendation, Minister of Oceans and Fisheries</span></li>
+      <li><span class="glow" aria-hidden="true"></span><span class="yr">2017</span><span>Young Researcher Award, Korean Society of Marine Engineering</span></li>
+      <li><span class="glow" aria-hidden="true"></span><span class="yr">2018</span><span>Excellence in Teaching, Mokpo National Maritime University</span></li>
+      <li><span class="glow" aria-hidden="true"></span><span class="yr">2022</span><span>Best Project Group, BB21Plus, Busan Metropolitan City</span></li>
+      <li><span class="glow" aria-hidden="true"></span><span class="yr">2022</span><span>Best Paper Award, Korean Society for Power System Engineering</span></li>
+      <li><span class="glow" aria-hidden="true"></span><span class="yr">2023</span><span>Commendation, Mayor of Busan Metropolitan City</span></li>
+      <li><span class="glow" aria-hidden="true"></span><span class="yr">2025</span><span>Science and Technology Paper Award, Korean Federation of Science and Technology Societies</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="zone z6 abyss" id="contact">
+  <div class="zone-inner reveal">
+    <p class="eyebrow muted"><span class="depth">Depth −3,742 m</span><span>Seafloor</span></p>
+    <h2>Even in the deepest place there is light —<br>the light we make ourselves</h2>
+    <p>Creatures of the deep do not go dark for want of light. They make their own and call to one another.
+    For you, who have come all the way down here, I leave a light on.</p>
+    <a class="lure" href="mailto:julee@kmou.ac.kr"><span class="dot" aria-hidden="true"></span>julee@kmou.ac.kr</a>
+    <dl class="berth muted">
+      <dt>Join us</dt><dd>For M.Eng. and Ph.D. applications to the ISPT Lab, please email <a href="mailto:julee@kmou.ac.kr">julee@kmou.ac.kr</a></dd>
+      <dt>Tel</dt><dd>+82-51-410-4662</dd>
+      <dt>Office</dt><dd>Room 319, New Building (C6), College of Maritime Sciences, Korea Maritime &amp; Ocean University</dd>
+      <dt>Lab</dt><dd>Room 264, New Building (C6), College of Maritime Sciences</dd>
+      <dt>Scholar</dt><dd><a href="https://scholar.google.co.kr/citations?user=BB3U0zYAAAAJ&amp;hl=en" target="_blank" rel="noopener">scholar.google.co.kr</a></dd>
+    </dl>
+    <p class="seafloor-note muted">Seafloor reached — 3,742 m, the deepest point of the East Sea.</p>
+    <p class="ascend"><a href="#top">ASCEND ↑ — back to the surface</a></p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p class="credo">Deep, quiet and precise — built from what Claude finds most beautiful.</p>
+  <p>Jae-Ung Lee · Division of Marine System Engineering, Korea Maritime &amp; Ocean University · 2026</p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var motionMql = window.matchMedia("(prefers-reduced-motion: reduce)");
+  /* OS가 '동작 줄이기'여도 ?motion=full 로 열면 전체 연출을 명시적으로 선택할 수 있다 */
+  var forceFull = false;
+  try { forceFull = new URLSearchParams(window.location.search).get("motion") === "full"; } catch (err) {}
+  var reduced = motionMql.matches && !forceFull;
+  document.documentElement.classList.toggle("reduced", reduced);
+  document.documentElement.classList.toggle("motion-full", forceFull);
+  var paused = false;
+  function animating() { return !reduced && !paused; }
+  var finePointer = window.matchMedia("(pointer: fine)").matches;
+  var mouse = { x: -9999, y: -9999, on: false };
+  var lamp = document.getElementById("lamp");
+  var lampDepth = 0;
+  var snowFade = 0;
+
+  /* 테마가 바뀌면 캔버스 색도 다시 읽는다 */
+  var colors = { wave: "#9FC4C4", accent: "#E4A84C", snow: "#D9E8E7" };
+  function readColors() {
+    var cs = getComputedStyle(document.documentElement);
+    colors.wave = cs.getPropertyValue("--wave").trim() || colors.wave;
+    colors.accent = cs.getPropertyValue("--wave-accent").trim() || colors.accent;
+    colors.snow = cs.getPropertyValue("--ink-deep").trim() || colors.snow;
+  }
+  readColors();
+  function onThemeChange() { readColors(); drawWaves(); }
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", onThemeChange);
+  new MutationObserver(onThemeChange).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  /* ── 수면의 파도: 흘러가는 등심선 ── */
+  var wc = document.getElementById("waves");
+  var wctx = wc.getContext("2d");
+  var t = 0;
+  function sizeWave() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var r = wc.parentElement.getBoundingClientRect();
+    wc.width = r.width * dpr;
+    wc.height = r.height * dpr;
+    wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function drawWaves() {
+    var w = wc.clientWidth, h = wc.clientHeight;
+    wctx.clearRect(0, 0, w, h);
+    /* 커서·손끝 아래에서 수면이 살짝 부풀어 오른다 */
+    var mrect = (mouse.on && !reduced) ? wc.getBoundingClientRect() : null;
+    var mxc = mrect ? mouse.x - mrect.left : 0;
+    var myc = mrect ? mouse.y - mrect.top : 0;
+    var lines = 9;
+    for (var i = 0; i < lines; i++) {
+      var isAccent = i === 4;
+      var baseY = h * (0.18 + 0.07 * i);
+      wctx.beginPath();
+      for (var x = 0; x <= w; x += 6) {
+        var y = baseY
+          + Math.sin(x * 0.006 + t * (0.6 + i * 0.07)) * 10
+          + Math.sin(x * 0.013 - t * (0.4 + i * 0.05) + i * 1.7) * 6
+          + Math.sin(x * 0.002 + t * 0.25 + i * 0.9) * 14;
+        if (mrect) {
+          var dx = x - mxc, dy = baseY - myc;
+          y -= 12 * Math.exp(-(dx * dx) / 26000 - (dy * dy) / 42000);
+        }
+        if (x === 0) wctx.moveTo(x, y); else wctx.lineTo(x, y);
+      }
+      wctx.strokeStyle = isAccent ? colors.accent : colors.wave;
+      wctx.globalAlpha = isAccent ? 0.8 : 0.32 - i * 0.012;
+      wctx.lineWidth = 1;
+      wctx.stroke();
+    }
+    wctx.globalAlpha = 1;
+  }
+  var waveActive = false;
+  function waveLoop() {
+    if (!animating()) { waveActive = false; drawWaves(); return; }
+    t += 0.012; drawWaves(); requestAnimationFrame(waveLoop);
+  }
+  function startWaves() {
+    if (animating() && !waveActive) { waveActive = true; requestAnimationFrame(waveLoop); }
+  }
+  sizeWave();
+  window.addEventListener("resize", function () { sizeWave(); if (!waveActive) drawWaves(); });
+  if (reduced) { t = 6; drawWaves(); } else { startWaves(); }
+
+  /* ── 항해: 세로 스크롤이 가로 항로가 된다 ── */
+  var voyageEl = document.getElementById("voyage");
+  var vTrack = document.getElementById("voyage-track");
+  var vHead = document.querySelector(".voyage-head");
+  var narrowMql = window.matchMedia("(max-width: 700px)");
+  var swipe = false;
+  function sizeVoyage() {
+    /* 좁은 화면이거나 카드가 화면 높이를 넘으면 가로 밀기로 전환 */
+    var need = vHead.offsetHeight + vTrack.firstElementChild.offsetHeight + 110;
+    swipe = !reduced && (narrowMql.matches || need > window.innerHeight);
+    document.documentElement.classList.toggle("swipe", swipe);
+    if (swipe) vTrack.setAttribute("tabindex", "0"); else { vTrack.removeAttribute("tabindex"); vTrack.scrollLeft = 0; }
+    if (reduced || swipe) { voyageEl.style.height = ""; vTrack.style.transform = ""; return; }
+    var extra = Math.max(0, vTrack.scrollWidth - window.innerWidth);
+    voyageEl.style.height = (window.innerHeight + extra) + "px";
+  }
+  function steerVoyage() {
+    if (reduced || swipe) return;
+    var extra = voyageEl.offsetHeight - window.innerHeight;
+    if (extra <= 0) { vTrack.style.transform = ""; return; }
+    var p = (window.scrollY - voyageEl.offsetTop) / extra;
+    p = Math.min(1, Math.max(0, p));
+    var dist = Math.max(0, vTrack.scrollWidth - window.innerWidth);
+    vTrack.style.transform = "translateX(" + (-p * dist).toFixed(1) + "px)";
+  }
+  sizeVoyage();
+  window.addEventListener("resize", function () { sizeVoyage(); steerVoyage(); });
+  /* 텍스트 확대·글꼴 변경 등 resize 이벤트 없는 리플로에도 대응 */
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(function () { sizeVoyage(); steerVoyage(); buildAnchors(); }).observe(vTrack);
+  }
+
+  /* ── 수심계: 섹션 표기 수심과 일치하는 구간별 보간 ── */
+  var MAX_DEPTH = 3742;
+  var gauge = document.getElementById("gauge");
+  var gaugeNum = document.getElementById("gauge-num");
+  var gaugeZone = document.getElementById("gauge-zone");
+  var zones = [
+    [0, "SURFACE"], [1, "EPIPELAGIC"], [200, "MESOPELAGIC"],
+    [800, "UNDERWAY"], [1400, "BATHYPELAGIC"], [2700, "LOWER BATHYPELAGIC"],
+    [3200, "BIOLUMINESCENCE"], [3700, "SEAFLOOR"]
+  ];
+  /* 각 섹션의 문서 위치 ↔ 표기 수심 앵커 */
+  var anchorDepths = [0, 40, 540, 800, 1400, 2700, 3300, 3742];
+  var anchorEls = [".hero", "#track", ".z2", "#voyage", ".z3", ".z4", ".z5", ".z6"].map(function (s) {
+    return document.querySelector(s);
+  });
+  var anchors = [];
+  function buildAnchors() {
+    var ref = window.innerHeight * 0.35;
+    var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    anchors = anchorEls.map(function (el, i) {
+      var y = el.getBoundingClientRect().top + window.scrollY - ref;
+      return [Math.min(Math.max(0, y), max), anchorDepths[i]];
+    });
+    anchors.unshift([0, 0]);
+    anchors.push([max, MAX_DEPTH]);
+  }
+  buildAnchors();
+  window.addEventListener("resize", buildAnchors);
+  function depthAt(y) {
+    for (var i = 1; i < anchors.length; i++) {
+      if (y <= anchors[i][0]) {
+        var a = anchors[i - 1], b = anchors[i];
+        var span = b[0] - a[0];
+        var f = span > 0 ? (y - a[0]) / span : 1;
+        return a[1] + (b[1] - a[1]) * f;
+      }
+    }
+    return MAX_DEPTH;
+  }
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var f = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      var d = Math.round(depthAt(window.scrollY));
+      gaugeNum.textContent = (d > 0 ? "−" : "") + d.toLocaleString("en-US") + " m";
+      var label = zones[0][1];
+      for (var i = 0; i < zones.length; i++) if (d >= zones[i][0]) label = zones[i][1];
+      gaugeZone.textContent = label;
+      gauge.classList.toggle("on", window.scrollY > window.innerHeight * 0.35);
+      snowFade = Math.max(0, (f - 0.2) * 0.9);
+      steerVoyage();
+      /* 탐조등은 수온약층 아래에서만 켜진다 */
+      lampDepth = d > 560 ? Math.min(0.9, (d - 560) / 700) : 0;
+      if (!reduced && mouse.on) lamp.style.opacity = String(lampDepth);
+      ticking = false;
+    });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ── 바다눈 ── */
+  var sc = document.getElementById("snow");
+  var sctx = sc.getContext("2d");
+  var flakes = [];
+  var snowActive = false;
+  function sizeSnow() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    sc.width = window.innerWidth * dpr;
+    sc.height = window.innerHeight * dpr;
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function seed() {
+    flakes = [];
+    var n = Math.round(window.innerWidth / 16);
+    for (var i = 0; i < n; i++) {
+      flakes.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 0.6 + Math.random() * 1.4,
+        vy: 0.12 + Math.random() * 0.35,
+        vx: -0.08 + Math.random() * 0.16,
+        a: 0.08 + Math.random() * 0.3
+      });
+    }
+  }
+  /* 숨 — 탭·클릭 지점에서 기포가 올라온다 */
+  var bubbles = [];
+  function spawnBubbles(x, y) {
+    if (!animating()) return;
+    var n = 8 + Math.round(Math.random() * 6);
+    for (var i = 0; i < n; i++) {
+      bubbles.push({
+        x: x + (Math.random() - 0.5) * 26,
+        y: y + (Math.random() - 0.5) * 12,
+        r: 0.8 + Math.random() * 2.4,
+        vy: 0.5 + Math.random() * 1.1,
+        w: Math.random() * Math.PI * 2,
+        ws: 0.03 + Math.random() * 0.05,
+        a: 0.45 + Math.random() * 0.3,
+        life: 1
+      });
+    }
+    startSnow();
+  }
+  window.addEventListener("pointerdown", function (e) { spawnBubbles(e.clientX, e.clientY); });
+  function snowLoop() {
+    if (!animating()) {
+      snowActive = false;
+      bubbles = [];
+      sctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      return;
+    }
+    var w = window.innerWidth, h = window.innerHeight;
+    sctx.clearRect(0, 0, w, h);
+    sctx.fillStyle = colors.snow;
+    for (var i = 0; i < flakes.length; i++) {
+      var p = flakes[i];
+      p.y += p.vy; p.x += p.vx;
+      if (p.y > h + 4) { p.y = -4; p.x = Math.random() * w; }
+      if (p.x < -4) p.x = w + 4;
+      if (p.x > w + 4) p.x = -4;
+      sctx.globalAlpha = p.a * snowFade;
+      sctx.beginPath();
+      sctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      sctx.fill();
+    }
+    sctx.strokeStyle = colors.snow;
+    sctx.lineWidth = 1;
+    for (var b = bubbles.length - 1; b >= 0; b--) {
+      var q = bubbles[b];
+      q.w += q.ws;
+      q.y -= q.vy;
+      q.x += Math.sin(q.w) * 0.6;
+      q.life -= 0.008;
+      if (q.y < -6 || q.life <= 0) { bubbles.splice(b, 1); continue; }
+      sctx.globalAlpha = q.a * Math.max(0, Math.min(1, q.life * 1.4));
+      sctx.beginPath();
+      sctx.arc(q.x, q.y, q.r, 0, Math.PI * 2);
+      sctx.stroke();
+    }
+    sctx.globalAlpha = 1;
+    requestAnimationFrame(snowLoop);
+  }
+  function startSnow() {
+    if (animating() && !snowActive) { snowActive = true; requestAnimationFrame(snowLoop); }
+  }
+  sizeSnow(); seed(); startSnow();
+  window.addEventListener("resize", function () { sizeSnow(); seed(); });
+
+  /* ── 모션 제어: 사용자 토글 + OS '동작 줄이기' 실시간 반영 ── */
+  var toggleBtn = document.getElementById("motion-toggle");
+  function updateMotion() {
+    document.body.classList.toggle("paused", paused);
+    toggleBtn.hidden = reduced;
+    toggleBtn.setAttribute("aria-pressed", String(paused));
+    toggleBtn.textContent = paused ? "PLAY MOTION" : "PAUSE MOTION";
+    if (animating()) { startWaves(); startSnow(); } else { drawWaves(); }
+  }
+  toggleBtn.addEventListener("click", function () { paused = !paused; updateMotion(); });
+  motionMql.addEventListener("change", function (e) {
+    reduced = e.matches && !forceFull;
+    document.documentElement.classList.toggle("reduced", reduced);
+    updateMotion();
+    sizeVoyage(); buildAnchors(); onScroll();
+    if (reduced) { lamp.style.opacity = "0"; }
+  });
+  updateMotion();
+
+  /* ── 커서 반응: 현창의 시선 · 잠수정 탐조등 ── */
+  var porthole = document.querySelector(".porthole");
+  window.addEventListener("pointermove", function (e) {
+    mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true;
+    if (reduced) return;
+    /* 탐조등은 손끝(터치)도 따라간다 */
+    lamp.style.transform = "translate(" + mouse.x + "px," + mouse.y + "px)";
+    lamp.style.opacity = String(lampDepth);
+    /* 현창의 시선은 마우스에서만 — 스크롤 중의 손가락을 좇으면 어지럽다 */
+    if (finePointer && porthole) {
+      var cx = (mouse.x / window.innerWidth - 0.5) * 2;
+      var cy = (mouse.y / window.innerHeight - 0.5) * 2;
+      porthole.style.transform = "translate(" + (cx * 7).toFixed(1) + "px," + (cy * 5).toFixed(1) + "px)";
+    }
+  }, { passive: true });
+  document.documentElement.addEventListener("mouseleave", function () {
+    mouse.on = false;
+    lamp.style.opacity = "0";
+    if (porthole) porthole.style.transform = "";
+  });
+
+  /* ── 언어 전환: 보던 구간을 그대로 이어서 연다 ── */
+  var langLink = document.querySelector("[data-switch]");
+  var langBase = langLink.getAttribute("href");
+  langLink.addEventListener("click", function () {
+    var at = "";
+    document.querySelectorAll("section[id]").forEach(function (s) {
+      if (s.getBoundingClientRect().top <= window.innerHeight * 0.4) at = "#" + s.id;
+    });
+    langLink.setAttribute("href", langBase + at);
+  });
+
+  /* ── 스크롤 리빌 ── */
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+})();
+</script>
+</body>
+</html>
