@@ -56,23 +56,7 @@
     --mono: "Cascadia Code", Consolas, "SF Mono", Menlo, Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", monospace;
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --sea-0:  #0D2531;
-      --sea-1:  #0B2029;
-      --sea-1b: #0A1D26;
-      --sea-2:  #081923;
-      --sea-3:  #07151E;
-      --sea-4:  #05111A;
-      --sea-5:  #040D14;
-      --sea-6:  #03090F;
-      --sea-7:  #02060A;
-      --ink-surface: #D9E8E7;
-      --muted-surface: #93AFB2;
-      --wave: #9FC4C4;
-      --wave-accent: #E4A84C;
-    }
-  }
+  /* OS 다크 모드에서도 낮바다로 시작한다 — 깊어질수록 짙어지는 물빛이 이 페이지의 뼈대 */
   :root[data-theme="dark"] {
     --sea-0: #0D2531; --sea-1: #0B2029; --sea-1b: #0A1D26; --sea-2: #081923;
     --sea-3: #07151E; --sea-4: #05111A; --sea-5: #040D14; --sea-6: #03090F; --sea-7: #02060A;
@@ -553,7 +537,7 @@
     height: 46rem;
     margin: -23rem 0 0 -23rem;
     border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(220, 238, 236, 0.09), rgba(220, 238, 236, 0.045) 45%, transparent 72%);
+    background: radial-gradient(closest-side, rgba(220, 238, 236, 0.22), rgba(220, 238, 236, 0.1) 45%, transparent 72%);
     pointer-events: none;
     z-index: 3;
     opacity: 0;
@@ -1382,7 +1366,7 @@
       for (var i = 0; i < zones.length; i++) if (d >= zones[i][0]) label = zones[i][1];
       gaugeZone.textContent = label;
       gauge.classList.toggle("on", window.scrollY > window.innerHeight * 0.35);
-      snowFade = Math.max(0, (f - 0.2) * 0.9);
+      snowFade = Math.min(1, Math.max(0, (f - 0.14) * 2.2));
       steerVoyage();
       /* 탐조등은 수온약층 아래에서만 켜진다 */
       lampDepth = d > 560 ? Math.min(0.9, (d - 560) / 700) : 0;
@@ -1406,15 +1390,15 @@
   }
   function seed() {
     flakes = [];
-    var n = Math.round(window.innerWidth / 16);
+    var n = Math.round(window.innerWidth / 11);
     for (var i = 0; i < n; i++) {
       flakes.push({
         x: Math.random() * window.innerWidth,
         y: Math.random() * window.innerHeight,
-        r: 0.6 + Math.random() * 1.4,
+        r: 0.8 + Math.random() * 1.9,
         vy: 0.12 + Math.random() * 0.35,
         vx: -0.08 + Math.random() * 0.16,
-        a: 0.08 + Math.random() * 0.3
+        a: 0.18 + Math.random() * 0.5
       });
     }
   }
