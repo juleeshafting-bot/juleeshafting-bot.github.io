@@ -318,7 +318,8 @@
     margin: 0.6rem 0 0 1px;
   }
   /* 모바일: 좌하단 콤팩트 계기 칩으로 — 메뉴와 제목을 가리지 않도록 */
-  @media (max-width: 900px) {
+  #gauge-zone { display: block; max-width: 9rem; line-height: 1.5; }
+  @media (max-width: 1180px) {
     #gauge {
       left: 0.9rem;
       top: auto;
@@ -504,6 +505,14 @@
     .topnav a { padding: 0.7rem 0.4rem; font-size: 0.82rem; }
   }
 
+  /* 이력 세부 · 보직 */
+  .log .v .detail { margin-top: 0.5rem; font-size: 0.88rem; opacity: 0.85; }
+  .sub { font-family: var(--serif); font-weight: 600; font-size: 1.25rem; margin: 4rem 0 0; }
+  .sub + .log { margin-top: 1.4rem; }
+  .sub + .log li { padding: 0.9rem 0; }
+  .sub + .log .k { letter-spacing: 0.06em; }
+  .sub + .log strong { margin-bottom: 0; }
+
   /* 영문 소개 */
   .english { margin-top: 4.5rem; scroll-margin-top: 5rem; word-break: normal; }
   .english p { font-size: 0.98rem; }
@@ -602,7 +611,7 @@
   .lights { list-style: none; margin: 3rem 0 0; padding: 0; display: grid; gap: 1.15rem; }
   .lights li {
     display: grid;
-    grid-template-columns: 1rem 3.4rem 1fr;
+    grid-template-columns: 1rem 5.4rem 1fr;
     align-items: baseline;
     gap: 0.9rem;
     font-size: 0.95rem;
@@ -625,7 +634,8 @@
   .lights .yr {
     font-family: var(--mono);
     font-size: 0.75rem;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
     opacity: 0.75;
     font-variant-numeric: tabular-nums;
   }
@@ -839,6 +849,9 @@
           <strong>한국해양대학교 — 학사·석사·박사</strong>
           <p>운항시스템공학으로 시작해 동력기계·재료공학으로 깊어진 공부.
           바다 위의 시간과 병행한 학위였다.</p>
+          <p class="detail">학사 1999–2003 운항시스템공학부<br>
+          석사 2009–2011 기관시스템공학과 동력기계공학<br>
+          박사 2012–2016 기관시스템공학과 동력기계·재료공학</p>
         </div>
       </li>
       <li>
@@ -854,12 +867,13 @@
           <strong>한국선급 — 책임검사원·기관파트장</strong>
           <p>아홉 해 동안 수많은 기관을 열고 검사했다.
           도면과 실물 사이의 거리를, 규정 한 줄의 무게를 배운 시간.</p>
+          <p class="detail">신조·현존선 검사, 도면승인, 기술계산</p>
         </div>
       </li>
       <li>
         <span class="k">2016–2019</span>
         <div class="v">
-          <strong>목포해양대학교 — 조교수</strong>
+          <strong>목포해양대학교 해양메카트로닉스학부 — 조교수</strong>
           <p>공학박사와 함께 강단으로. 듣던 소리를 가르치는 언어로 옮기기 시작했다.</p>
         </div>
       </li>
@@ -867,10 +881,18 @@
         <span class="k">2019–현재</span>
         <div class="v">
           <strong>한국해양대학교 기관시스템공학부 — 교수</strong>
-          <p>모교로의 귀항. 그사이 미주리대학교(2023–2025)에서
+          <p>모교로의 귀항. 그사이 미주리대학교(2023.8–2025.1)에서
           연구년을 보내고 다시 아치섬으로 돌아왔다. 2026년 10월 교수로 승진했다.</p>
         </div>
       </li>
+    </ul>
+    <h3 class="sub">교내 보직</h3>
+    <ul class="log">
+      <li><span class="k">2026.9–현재</span><div class="v"><strong>해양모빌리티동력신소재 전공주임</strong></div></li>
+      <li><span class="k">2026.8–현재</span><div class="v"><strong>글로벌해기센터장 · 승선생활관 지도교수</strong></div></li>
+      <li><span class="k">2022.8–2023.7</span><div class="v"><strong>승선생활관장</strong></div></li>
+      <li><span class="k">2022.1–2022.7</span><div class="v"><strong>해사IT공학과장</strong></div></li>
+      <li><span class="k">2021.5–2023.5</span><div class="v"><strong>부산광역시 인재양성사업 BB21Plus 사업단장</strong></div></li>
     </ul>
     <div class="english" id="english" lang="en">
       <h2>Jae-Ung Lee, Ph.D.</h2>
@@ -930,7 +952,7 @@
         </div>
       </li>
     </ul>
-    <p class="shelf-note muted">역서 — 『진동공학』(2017, 공역)</p>
+    <p class="shelf-note muted">역서 — 『진동공학』(2017, 공역, ISBN 978-89-411-8170-5)</p>
   </div>
 </section>
 
@@ -1096,8 +1118,15 @@
         <span class="k">심판 TRIBUNAL</span>
         <div class="v">
           <strong>중앙해양안전심판원 심판변론인 (등록번호 777)</strong>
-          <p>사고가 남긴 기록에서 원인을 가려내는 자리.
+          <p>2020년부터, 사고가 남긴 기록에서 원인을 가려내는 자리.
           기관실의 언어로 변론한다.</p>
+        </div>
+      </li>
+      <li>
+        <span class="k">자문 NAVY</span>
+        <div class="v">
+          <strong>대한민국해군 함정기술 자문위원</strong>
+          <p>2026년 11월부터.</p>
         </div>
       </li>
       <li>
@@ -1105,7 +1134,10 @@
         <div class="v">
           <strong>한국동력기계공학회 편집이사·한국마린엔지니어링학회 홍보이사</strong>
           <p>다음 측심들이 실릴 지면을 고르고(2022–), 그 기록이 더 멀리
-          닿게 한다(2025–). 한국마린엔지니어링학회에서는 편집이사(2021–2024)를 지냈다.</p>
+          닿게 한다(2025.1–2026.12).</p>
+          <p class="detail">한국마린엔지니어링학회 편집이사 2021–2024<br>
+          국제 e-Navi 해양경제학회 편집위원 2020–2023<br>
+          한국마린엔지니어링학회 연구이사 2019–2020</p>
         </div>
       </li>
     </ul>
@@ -1118,9 +1150,12 @@
     <p class="eyebrow muted"><span class="depth">수심 −3,300 m</span><span>발광 · BIOLUMINESCENCE</span></p>
     <h2>여기까지 내려오는 동안 만난 빛들</h2>
     <ul class="lights">
+      <li><span class="glow" aria-hidden="true"></span><span class="yr">2012</span><span>한국선급 유공직원 표창</span></li>
+      <li><span class="glow" aria-hidden="true"></span><span class="yr">2012–2016</span><span>한국선급 학술연수 — 박사과정 전액 장학금</span></li>
       <li><span class="glow" aria-hidden="true"></span><span class="yr">2016</span><span>해양수산부장관 표창</span></li>
       <li><span class="glow" aria-hidden="true"></span><span class="yr">2017</span><span>한국마린엔지니어링학회 젊은 연구자상</span></li>
       <li><span class="glow" aria-hidden="true"></span><span class="yr">2018</span><span>목포해양대학교 우수교육교수</span></li>
+      <li><span class="glow" aria-hidden="true"></span><span class="yr">2022</span><span>부산광역시 인재양성사업 BB21Plus 최우수사업단</span></li>
       <li><span class="glow" aria-hidden="true"></span><span class="yr">2022</span><span>한국동력기계공학회 논문상</span></li>
       <li><span class="glow" aria-hidden="true"></span><span class="yr">2023</span><span>부산광역시장 표창</span></li>
       <li><span class="glow" aria-hidden="true"></span><span class="yr">2025</span><span>한국과학기술단체총연합회 과학기술논문상</span></li>
