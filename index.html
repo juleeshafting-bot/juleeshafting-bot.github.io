@@ -5,6 +5,8 @@
 <meta name="description" content="이재웅 — 한국해양대학교 기관시스템공학부 교수. 선박 추진축계 진동과 CBM, ISPT 연구실.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>이재웅 교수 | 한국해양대학교 기관시스템공학부</title>
+<link rel="alternate" hreflang="ko" href="https://juleeshafting-bot.github.io/">
+<link rel="alternate" hreflang="en" href="https://juleeshafting-bot.github.io/en/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://juleeshafting-bot.github.io/">
@@ -472,7 +474,7 @@
   html.swipe .voyage-hint .by-swipe { display: inline; }
   html.swipe .voyage-hint .by-scroll { display: none; }
   html.swipe .voyage-sticky { position: static; height: auto; overflow: visible; padding: 5rem 0; }
-  html.swipe .voyage-track { overflow-x: auto; scroll-snap-type: x proximity; padding-top: 6px; padding-bottom: 1rem; }
+  html.swipe .voyage-track { overflow-x: auto; scrollbar-width: thin; scrollbar-color: rgba(217, 232, 231, 0.35) transparent; scroll-snap-type: x proximity; padding-top: 6px; padding-bottom: 1rem; }
   html.swipe .port { scroll-snap-align: center; }
 
   /* 상단 메뉴 */
@@ -502,9 +504,24 @@
   }
   .topnav a:hover { color: var(--amber); }
   .topnav a:focus-visible { outline-offset: -3px; }
+  .topnav { display: flex; align-items: center; justify-content: center; }
+  .topnav ul { scrollbar-width: none; }
+  .topnav .lang {
+    position: absolute;
+    right: 1.2rem;
+    display: flex;
+    flex: 0 0 auto;
+    border: 1px solid rgba(217, 232, 231, 0.4);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .topnav .lang a { padding: 0.2rem 0.75rem; font-size: 0.78rem; letter-spacing: 0.04em; }
+  .topnav .lang a[aria-current] { background: var(--amber); color: #0A1B22; font-weight: 600; }
   @media (max-width: 560px) {
-    .topnav ul { justify-content: space-between; gap: 0; padding: 0 0.3rem; }
-    .topnav a { padding: 0.7rem 0.4rem; font-size: 0.82rem; }
+    .topnav ul { flex: 1 1 auto; min-width: 0; justify-content: space-between; gap: 0; padding: 0 0.2rem; }
+    .topnav a { padding: 0.7rem 0.28rem; font-size: 0.8rem; }
+    .topnav .lang { position: static; margin-right: 0.4rem; }
+    .topnav .lang a { padding: 0.2rem 0.4rem; font-size: 0.72rem; letter-spacing: 0; }
   }
 
   /* 이력 세부 · 보직 */
@@ -514,13 +531,6 @@
   .sub + .log li { padding: 0.9rem 0; }
   .sub + .log .k { letter-spacing: 0.06em; }
   .sub + .log strong { margin-bottom: 0; }
-
-  /* 영문 소개 */
-  .english { margin-top: 4.5rem; scroll-margin-top: 5rem; word-break: normal; }
-  .english p { font-size: 0.98rem; }
-  .english .sub { margin-top: 2.6rem; }
-  .english .k { text-transform: none; }
-  .english .english-contact { margin-top: 2.4rem; }
 
   /* 연구실 로고 — 흰 바탕을 수면 색에 섞는다 */
   .lab-logo {
@@ -816,8 +826,11 @@
     <li><a href="#papers">논문</a></li>
     <li><a href="#service">활동</a></li>
     <li><a href="#contact">연락처</a></li>
-    <li><a href="#english" lang="en">English</a></li>
   </ul>
+  <div class="lang" role="group" aria-label="언어 선택 Language">
+    <a href="./" lang="ko" hreflang="ko" aria-current="page" aria-label="한국어">KOR</a>
+    <a href="en/" lang="en" hreflang="en" aria-label="English" data-switch>ENG</a>
+  </div>
 </nav>
 <!-- 좌현 수심계 --><aside id="gauge" aria-hidden="true">
   <span class="lbl">수심 DEPTH</span>
@@ -911,26 +924,6 @@
       <li><span class="k">2022.1–2022.7</span><div class="v"><strong>해사IT공학과장</strong></div></li>
       <li><span class="k">2021.5–2023.5</span><div class="v"><strong>부산광역시 인재양성사업 BB21Plus 사업단장</strong></div></li>
     </ul>
-    <div class="english" id="english" lang="en">
-      <h2>Jae-Ung Lee, Ph.D.</h2>
-      <p>Professor, Division of Marine System Engineering, Korea Maritime &amp; Ocean University (KMOU), Busan, Korea.</p>
-      <p>My research covers propulsion shaft alignment and vibration, failure analysis of marine power transmission and propulsion systems, condition-based maintenance (CBM) with remaining-useful-life prediction, and machine-learning-based engine monitoring. I co-lead the Intelligent Ship Propulsion Technology (ISPT) Lab and have published 23 SCIE papers.</p>
-      <p>Before returning to KMOU in 2019, I worked as an engineer at STX Pan Ocean (2003–2006), a surveyor at the Korean Register (2007–2016), and an assistant professor at Mokpo National Maritime University (2016–2019). I also take part in the IMO Sub-Committee on Implementation of IMO Instruments (III) with the delegation of the Republic of Korea.</p>
-      <h3 class="sub">University Appointments</h3>
-      <ul class="log">
-        <li><span class="k">2026.9–present</span><div class="v"><strong>Head of Major, Marine Mobility Power and Advanced Materials</strong></div></li>
-        <li><span class="k">2026.8–present</span><div class="v"><strong>Director, Global Maritime Officer Center · Faculty Advisor, Cadet Residence Hall</strong></div></li>
-        <li><span class="k">2022.8–2023.7</span><div class="v"><strong>Director, Cadet Residence Hall</strong></div></li>
-        <li><span class="k">2022.1–2022.7</span><div class="v"><strong>Head, Department of Maritime IT Engineering</strong></div></li>
-        <li><span class="k">2021.5–2023.5</span><div class="v"><strong>Director, BB21Plus Project Group (Busan Metropolitan City)</strong></div></li>
-      </ul>
-      <h3 class="sub">Advisory Roles</h3>
-      <ul class="log">
-        <li><span class="k">2026.12–present</span><div class="v"><strong>Advisory Member, Fireboat Construction, Busan Port Fire Station</strong></div></li>
-        <li><span class="k">2026.11–present</span><div class="v"><strong>Advisory Member, Naval Ship Technology, Republic of Korea Navy</strong></div></li>
-      </ul>
-      <p class="english-contact">Prospective graduate students and research partners are welcome to write to <a href="mailto:julee@kmou.ac.kr">julee@kmou.ac.kr</a>.</p>
-    </div>
   </div>
 </section>
 
@@ -1176,7 +1169,7 @@
 </section>
 
 <!-- ── −3,300 m · 발광 · 수상 ─────────────────── -->
-<section class="zone z5">
+<section class="zone z5" id="awards">
   <div class="zone-inner reveal">
     <p class="eyebrow muted"><span class="depth">수심 −3,300 m</span><span>발광 · BIOLUMINESCENCE</span></p>
     <h2>여기까지 내려오는 동안 만난 빛들</h2>
@@ -1206,7 +1199,7 @@
       <dt>대학원 JOIN</dt><dd>ISPT 연구실 석·박사과정 지원과 문의는 이메일로 — <a href="mailto:julee@kmou.ac.kr">julee@kmou.ac.kr</a></dd>
       <dt>전화 TEL</dt><dd>051-410-4662</dd>
       <dt>연구실 OFFICE</dt><dd>한국해양대학교 해사대학 신관(C6) 319호</dd>
-      <dt>실험실 LAB</dt><dd>해사대학 신관(C6) 372호</dd>
+      <dt>실험실 LAB</dt><dd>해사대학 신관(C6) 264호</dd>
       <dt>기록 SCHOLAR</dt><dd><a href="https://scholar.google.co.kr/citations?user=BB3U0zYAAAAJ&amp;hl=ko" target="_blank" rel="noopener">scholar.google.co.kr</a></dd>
     </dl>
     <p class="seafloor-note muted">해저 도달 — 3,742 m. 동해에서 가장 깊은 곳의 깊이다.</p>
@@ -1527,6 +1520,17 @@
     mouse.on = false;
     lamp.style.opacity = "0";
     if (porthole) porthole.style.transform = "";
+  });
+
+  /* ── 언어 전환: 보던 구간을 그대로 이어서 연다 ── */
+  var langLink = document.querySelector("[data-switch]");
+  var langBase = langLink.getAttribute("href");
+  langLink.addEventListener("click", function () {
+    var at = "";
+    document.querySelectorAll("section[id]").forEach(function (s) {
+      if (s.getBoundingClientRect().top <= window.innerHeight * 0.4) at = "#" + s.id;
+    });
+    langLink.setAttribute("href", langBase + at);
   });
 
   /* ── 스크롤 리빌 ── */
